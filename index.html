@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>ZO&FRIENDS 記帳小管家</title>
+
+    <!-- iOS 主畫面 Web App 設定：對應同資料夾下的 icon.jpg（第四張圖片） -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="ZO&FRIENDS" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon.jpg" />
+    <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        zoa: {
+                            mint: '#38B59B',
+                            mintDark: '#238A75',
+                            mintLight: '#E4F7F3',
+                            sky: '#67BCEB',
+                            skyLight: '#E5F5FD',
+                            yellow: '#FFD84D',
+                            yellowLight: '#FFF8DB',
+                            cream: '#FAF8F2',
+                            charcoal: '#1E2022',
+                            furLight: '#F3F1EA',
+                            pink: '#F26CA7',
+                            muted: '#64748B'
+                        }
+                    },
+                    boxShadow: {
+                        'pop': '4px 4px 0px #1E2022',
+                        'pop-sm': '2px 2px 0px #1E2022'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F2;
+            background-image: radial-gradient(#38B59B22 1.5px, transparent 1.5px), radial-gradient(#FFD84D33 1.5px, #FAF8F2 1.5px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+            color: #1E2022;
+            font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .zoa-card {
+            background-color: #FFFFFF;
+            border: 2.5px solid #1E2022;
+            border-radius: 1.5rem;
+            box-shadow: 4px 4px 0px #1E2022;
+        }
+        .lucky-signboard {
+            background-color: #1E2022;
+            color: #FFFFFF;
+            border: 2.5px solid #1E2022;
+            box-shadow: 0 3px 0 #38B59B;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        input, select {
+            font-size: 16px;
+        }
+        @media (min-width: 640px) {
+            input, select {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 sm:pb-12">
+
+    <!-- 頂部 Lucky Shop 湖水綠導覽列 -->
+    <header class="sticky top-0 z-30 bg-zoa-mint border-b-[3px] border-zoa-charcoal">
+        <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-3">
+                <!-- ZOA 頭戴小雛菊角色徽章 -->
+                <div class="w-12 h-12 rounded-2xl bg-zoa-sky border-2 border-zoa-charcoal shadow-pop-sm flex items-center justify-center shrink-0 overflow-hidden">
+                    <svg viewBox="0 0 100 100" class="w-11 h-11">
+                        <!-- 小雛菊 -->
+                        <ellipse cx="50" cy="14" rx="5" ry="10" fill="#FFF" stroke="#1E2022" stroke-width="2.5"/>
+                        <ellipse cx="38" cy="18" rx="9" ry="4.5" transform="rotate(-25 38 18)" fill="#FFF" stroke="#1E2022" stroke-width="2.5"/>
+                        <ellipse cx="62" cy="18" rx="9" ry="4.5" transform="rotate(25 62 18)" fill="#FFF" stroke="#1E2022" stroke-width="2.5"/>
+                        <circle cx="50" cy="19" r="5" fill="#FFD84D" stroke="#1E2022" stroke-width="2.5"/>
+                        <!-- ZOA 灰貓頭與耳朵 -->
+                        <circle cx="26" cy="36" r="9" fill="#7D8085" stroke="#1E2022" stroke-width="3"/>
+                        <circle cx="74" cy="36" r="9" fill="#7D8085" stroke="#1E2022" stroke-width="3"/>
+                        <ellipse cx="50" cy="58" rx="34" ry="28" fill="#7D8085" stroke="#1E2022" stroke-width="3"/>
+                        <!-- 藍色荷葉領結 -->
+                        <path d="M24 79 Q38 89 50 82 Q62 89 76 79 L72 88 Q50 96 28 88 Z" fill="#1D63B8" stroke="#1E2022" stroke-width="2.5"/>
+                        <!-- 黃色眼罩與黑眼珠 -->
+                        <path d="M28 56 Q39 48 50 55 Q61 48 72 56 Q72 68 58 68 Q50 66 50 61 Q50 66 42 68 Q28 68 28 56 Z" fill="#FFD84D" stroke="#1E2022" stroke-width="2.5"/>
+                        <circle cx="40" cy="58" r="4.5" fill="#1E2022"/>
+                        <circle cx="60" cy="58" r="4.5" fill="#1E2022"/>
+                        <!-- 額頭白雲 -->
+                        <path d="M27 50 Q25 40 36 39 Q43 31 54 34 Q65 32 70 41 Q77 45 72 52 Q50 47 27 50 Z" fill="#FFFFFF" stroke="#1E2022" stroke-width="2.5"/>
+                        <!-- 小嘴巴 -->
+                        <path d="M46 72 L50 69 L54 72" fill="none" stroke="#1E2022" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="lucky-signboard px-2.5 py-0.5 rounded-xl flex items-center gap-1.5">
+                            <span class="text-xs sm:text-sm font-black tracking-wide">Z🍀&amp;FRIENDS 記帳小管家</span>
+                        </div>
+                        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-black bg-zoa-yellow text-zoa-charcoal border-2 border-zoa-charcoal">6號發薪制</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs font-extrabold text-zoa-charcoal mt-1">🌼 每月 6 號結算 • 四張信用卡錯開結帳控管</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <button id="quickPaydaySalaryBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zoa-yellow hover:bg-zoa-yellow/90 active:translate-y-0.5 text-zoa-charcoal border-2 border-zoa-charcoal shadow-pop-sm font-black text-xs transition cursor-pointer">
+                    💰 6號領薪入帳
+                </button>
+                <button id="openSalaryModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-zoa-cream text-zoa-charcoal border-2 border-zoa-charcoal shadow-pop-sm font-extrabold text-xs transition cursor-pointer">
+                    ⚙️ 薪資 $<span id="defaultSalaryText">48,000</span>
+                </button>
+                <button id="exportCsvBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-zoa-cream text-zoa-charcoal border-2 border-zoa-charcoal shadow-pop-sm font-extrabold text-xs transition cursor-pointer">
+                    📊 匯出 CSV
+                </button>
+                <button id="openInstallModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zoa-sky hover:bg-zoa-sky/90 text-zoa-charcoal border-2 border-zoa-charcoal shadow-pop-sm font-black text-xs transition cursor-pointer">
+                    📱 加到主畫面
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- 週期切換列 + 總覽儀表板（融合天空藍與小雛菊元素） -->
+        <section class="zoa-card p-4 sm:p-6 bg-gradient-to-br from-zoa-skyLight/60 via-white to-zoa-mintLight/50">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-2 border-dashed border-zoa-charcoal/25">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="prevMonthBtn" type="button" class="w-9 h-9 rounded-xl bg-white hover:bg-zoa-yellowLight border-2 border-zoa-charcoal shadow-pop-sm font-black text-sm flex items-center justify-center transition cursor-pointer" title="上一期">◀</button>
+                    <div class="px-3.5 py-1.5 rounded-xl bg-zoa-charcoal text-zoa-yellow border-2 border-zoa-charcoal font-black text-xs sm:text-sm tracking-wide">
+                        🍀 <span id="currentMonthDisplay">2026/12/06 - 2027/01/05</span>
+                    </div>
+                    <button id="nextMonthBtn" type="button" class="w-9 h-9 rounded-xl bg-white hover:bg-zoa-yellowLight border-2 border-zoa-charcoal shadow-pop-sm font-black text-sm flex items-center justify-center transition cursor-pointer" title="下一期">▶</button>
+                    <button id="todayMonthBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zoa-mint hover:bg-zoa-mint/90 border-2 border-zoa-charcoal shadow-pop-sm font-black text-xs text-zoa-charcoal transition cursor-pointer">
+                        本期
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 bg-white px-3.5 py-2 rounded-2xl border-2 border-zoa-charcoal shadow-pop-sm">
+                    <span class="text-base">🌼</span>
+                    <p id="zoaMoodText" class="text-xs font-extrabold text-zoa-charcoal">ZOA 溫馨提醒：善用各卡結帳日錯開刷卡，6 號發薪日更輕鬆！</p>
+                </div>
+            </div>
+
+            <!-- 數據指標卡 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+                <!-- 本期結餘 -->
+                <div class="p-4 rounded-2xl bg-zoa-skyLight border-2 border-zoa-charcoal shadow-pop-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-zoa-charcoal">💎 本期可用結餘</span>
+                        <span id="savingsRateBadge" class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-zoa-yellow border border-zoa-charcoal text-zoa-charcoal">儲蓄率 0%</span>
+                    </div>
+                    <div id="netBalanceDisplay" class="text-2xl sm:text-3xl font-black text-zoa-charcoal mt-2 tracking-tight">NT$ 0</div>
+                    <div class="mt-3">
+                        <div class="w-full h-3 bg-white border-2 border-zoa-charcoal rounded-full overflow-hidden">
+                            <div id="balanceProgressBar" class="h-full bg-zoa-mint transition-all duration-500 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-bold text-zoa-charcoal/75 mt-1">
+                            <span>支出消耗進度</span>
+                            <span>🌼 幸運存錢目標</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 本期總收入 -->
+                <div class="p-4 rounded-2xl bg-zoa-mintLight border-2 border-zoa-charcoal shadow-pop-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-zoa-mintDark">🍀 本期總收入</span>
+                        <span id="incomeCountBadge" class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-white border border-zoa-charcoal text-zoa-charcoal">0 筆</span>
+                    </div>
+                    <div id="totalIncomeDisplay" class="text-2xl sm:text-3xl font-black text-zoa-mintDark mt-2 tracking-tight">NT$ 0</div>
+                    <p class="text-[11px] font-bold text-zoa-charcoal/75 mt-3">含每月 6 號固定薪資、獎金與副業入帳</p>
+                </div>
+
+                <!-- 本期總支出 -->
+                <div class="p-4 rounded-2xl bg-zoa-yellowLight border-2 border-zoa-charcoal shadow-pop-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-zoa-charcoal">🌼 本期總支出</span>
+                        <span id="expenseCountBadge" class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-white border border-zoa-charcoal text-zoa-charcoal">0 筆</span>
+                    </div>
+                    <div id="totalExpenseDisplay" class="text-2xl sm:text-3xl font-black text-zoa-charcoal mt-2 tracking-tight">NT$ 0</div>
+                    <div class="flex items-center justify-between text-[11px] font-bold text-zoa-charcoal/80 mt-3 pt-2 border-t border-zoa-charcoal/20">
+                        <span>固定月繳：<strong id="fixedSubDisplay" class="text-zoa-charcoal">$0</strong></span>
+                        <span>日常變動：<strong id="variableSubDisplay" class="text-zoa-charcoal">$0</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 四張信用卡結帳控管中心 -->
+        <section id="creditCardSection" class="zoa-card p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                    <h2 class="text-base sm:text-lg font-black text-zoa-charcoal flex items-center gap-2">
+                        <span>💳</span>
+                        <span>四張信用卡結帳控管中心</span>
+                    </h2>
+                    <p class="text-xs font-bold text-zoa-muted mt-0.5">點擊卡片可立即篩選該卡刷卡明細；自動區分「當期帳單」與「結帳日後延後下期」</p>
+                </div>
+                <div class="px-3 py-1.5 rounded-xl bg-zoa-mintLight border-2 border-zoa-charcoal text-xs font-black text-zoa-charcoal">
+                    四卡本期合計：<span id="totalCardSpendDisplay" class="text-zoa-mintDark">NT$ 0</span>
+                </div>
+            </div>
+
+            <div id="creditCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </section>
+
+        <!-- 主操作區：記帳表單 + 圓餅圖 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- 左側：快速記收支 / 固定月繳清單 (7欄) -->
+            <section class="lg:col-span-7 zoa-card overflow-hidden flex flex-col">
+                <div class="flex border-b-2 border-zoa-charcoal">
+                    <button id="tabQuickAdd" type="button" class="flex-1 py-3.5 px-4 text-xs sm:text-sm font-black bg-zoa-mint text-zoa-charcoal border-r-2 border-zoa-charcoal transition cursor-pointer">
+                        ✏️ 快速記收支
+                    </button>
+                    <button id="tabRecurring" type="button" class="flex-1 py-3.5 px-4 text-xs sm:text-sm font-extrabold bg-zoa-furLight text-zoa-muted hover:text-zoa-charcoal transition cursor-pointer">
+                        🔁 固定月繳 / 薪資清單
+                    </button>
+                </div>
+
+                <!-- Panel 1: 快速記收支 -->
+                <div id="panelQuickAdd" class="p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex p-1 rounded-2xl bg-zoa-furLight border-2 border-zoa-charcoal gap-1">
+                            <button id="flowExpenseBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-zoa-charcoal text-zoa-yellow transition cursor-pointer">💸 記支出</button>
+                            <button id="flowIncomeBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black text-zoa-charcoal hover:bg-white/70 transition cursor-pointer">💰 記收入</button>
+                        </div>
+                        <span class="text-[11px] font-bold text-zoa-muted">🌼 點下方快捷鍵可一鍵帶入常用項目</span>
+                    </div>
+
+                    <!-- 快捷鍵列 -->
+                    <div id="quickChipsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <!-- 由 JS 渲染 -->
+                    </div>
+
+                    <form id="transactionForm" class="space-y-3.5">
+                        <input type="hidden" id="inputFlow" value="expense" />
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label id="typeFieldLabel" for="inputType" class="block text-xs font-extrabold text-zoa-charcoal mb-1">支出性質</label>
+                                <select id="inputType" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal focus:outline-none focus:bg-white">
+                                    <option value="variable">日常變動</option>
+                                    <option value="fixed">固定月繳</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="inputCategory" class="block text-xs font-extrabold text-zoa-charcoal mb-1">分類</label>
+                                <select id="inputCategory" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal focus:outline-none focus:bg-white"></select>
+                            </div>
+                            <div id="paymentMethodField" class="col-span-2 sm:col-span-1 transition-opacity">
+                                <label for="inputPaymentMethod" class="block text-xs font-extrabold text-zoa-charcoal mb-1">支付方式 / 信用卡</label>
+                                <select id="inputPaymentMethod" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal focus:outline-none focus:bg-white">
+                                    <option value="cash">💵 現金/轉帳</option>
+                                    <option value="taishin">🔴 台新卡 (22結)</option>
+                                    <option value="cathay">🟢 國泰卡 (23結)</option>
+                                    <option value="sinopac">🟠 永豐卡 (26結)</option>
+                                    <option value="ubot">🔵 聯邦卡 (27結)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-5">
+                                <label for="inputTitle" class="block text-xs font-extrabold text-zoa-charcoal mb-1">項目名稱</label>
+                                <input id="inputTitle" type="text" required placeholder="例如：午餐、高鐵票、網購、寵物..." class="w-full px-3 py-2 rounded-xl bg-white border-2 border-zoa-charcoal font-bold text-zoa-charcoal focus:outline-none focus:ring-2 focus:ring-zoa-mint" />
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label for="inputAmount" class="block text-xs font-extrabold text-zoa-charcoal mb-1">金額 (NT$)</label>
+                                <input id="inputAmount" type="number" min="1" step="1" required placeholder="0" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-zoa-charcoal font-black text-zoa-charcoal focus:outline-none focus:ring-2 focus:ring-zoa-mint" />
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label for="inputDate" class="block text-xs font-extrabold text-zoa-charcoal mb-1">日期</label>
+                                <div class="flex gap-2">
+                                    <input id="inputDate" type="date" required class="w-full min-w-0 px-2.5 py-2 rounded-xl bg-white border-2 border-zoa-charcoal font-bold text-zoa-charcoal focus:outline-none focus:ring-2 focus:ring-zoa-mint" />
+                                    <button id="submitTxBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-zoa-charcoal active:translate-y-0.5 text-zoa-yellow border-2 border-zoa-charcoal shadow-pop-sm font-extrabold text-base sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+                                        <span>＋ 記支出</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Panel 2: 固定月繳清單 -->
+                <div id="panelRecurring" class="hidden p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-black text-zoa-charcoal">每月固定收支模板</h3>
+                            <p class="text-xs font-bold text-zoa-muted">設定好房租、保險、訂閱費與 6 號薪資，每期可一鍵匯入</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="importRecurringBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zoa-mint hover:bg-zoa-mint/90 text-zoa-charcoal border-2 border-zoa-charcoal shadow-pop-sm font-black text-xs transition cursor-pointer">
+                                📥 一鍵匯入本期
+                            </button>
+                            <button id="addNewRecurringBtn" type="button" class="px-3 py-1.5 rounded-xl bg-zoa-yellow hover:bg-zoa-yellow/90 text-zoa-charcoal border-2 border-zoa-charcoal shadow-pop-sm font-black text-xs transition cursor-pointer">
+                                ＋ 新增項目
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="recurringListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- 由 JS 動態渲染 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 右側：圓餅圖與佔比分析 (5欄) -->
+            <section class="lg:col-span-5 zoa-card p-4 sm:p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <h2 class="text-base font-black text-zoa-charcoal">🌼 收支結構分析</h2>
+                    <div class="inline-flex p-1 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal gap-1">
+                        <button id="chartExpenseBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-black bg-zoa-charcoal text-zoa-yellow transition cursor-pointer">支出佔比</button>
+                        <button id="chartIncomeBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold text-zoa-muted hover:text-zoa-charcoal transition cursor-pointer">收入結構</button>
+                    </div>
+                </div>
+
+                <div class="relative w-52 h-52 mx-auto my-2 flex items-center justify-center">
+                    <canvas id="expenseDonutChart" width="208" height="208" class="w-full h-full"></canvas>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                        <span class="text-base leading-none mb-0.5">🐱</span>
+                        <span id="chartCenterTitle" class="text-[11px] font-extrabold text-zoa-muted">本期總支出</span>
+                        <span id="chartCenterAmount" class="text-sm font-black text-zoa-charcoal mt-0.5">$0</span>
+                    </div>
+                </div>
+
+                <div id="chartLegendList" class="mt-3 space-y-1.5 max-h-48 overflow-y-auto pr-1">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </section>
+        </div>
+
+        <!-- 本期收支明細列表 -->
+        <section class="zoa-card p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 class="text-base sm:text-lg font-black text-zoa-charcoal flex items-center gap-2">
+                    <span>🧾</span>
+                    <span>本期收支與刷卡明細</span>
+                </h2>
+                <div class="relative w-full sm:w-64">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm">🔍</span>
+                    <input id="searchInput" type="search" placeholder="搜尋項目、分類或信用卡..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal focus:outline-none focus:bg-white" />
+                </div>
+            </div>
+
+            <!-- 篩選膠囊列 -->
+            <div id="filterPillsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button data-filter="all" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-zoa-charcoal text-zoa-yellow border-2 border-zoa-charcoal whitespace-nowrap transition cursor-pointer">全部紀錄</button>
+                <button data-filter="flow:income" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-zoa-mintLight text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">🍀 僅看收入</button>
+                <button data-filter="flow:expense" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-zoa-furLight text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">💸 僅看支出</button>
+                <button data-filter="type:fixed" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-zoa-yellowLight text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">📌 固定月繳</button>
+                <button data-filter="type:variable" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-zoa-skyLight text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">🛒 日常變動</button>
+                <button data-filter="card:taishin" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FEE2E2] text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">🔴 台新卡</button>
+                <button data-filter="card:cathay" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-[#D1FAE5] text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">🟢 國泰卡</button>
+                <button data-filter="card:sinopac" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FFEDD5] text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">🟠 永豐卡</button>
+                <button data-filter="card:ubot" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-[#DBEAFE] text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">🔵 聯邦卡</button>
+            </div>
+
+            <div id="transactionList" class="space-y-2.5">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 手機版底部導覽列 -->
+    <nav class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t-[2.5px] border-zoa-charcoal px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] flex items-center justify-around">
+        <button type="button" onclick="mobileNavTo('sectionCards')" class="flex flex-col items-center text-[11px] font-extrabold text-zoa-charcoal px-2 py-1">
+            <span class="text-base">💳</span>
+            <span>信用卡</span>
+        </button>
+        <button type="button" onclick="mobileNavTo('sectionQuickAdd')" class="flex flex-col items-center text-[11px] font-extrabold text-zoa-charcoal px-2 py-1">
+            <span class="text-base">✏️</span>
+            <span>記一筆</span>
+        </button>
+        <button type="button" onclick="mobileNavTo('sectionRecurring')" class="flex flex-col items-center text-[11px] font-extrabold text-zoa-charcoal px-2 py-1">
+            <span class="text-base">🔁</span>
+            <span>固定項</span>
+        </button>
+        <button type="button" onclick="mobileNavTo('sectionChart')" class="flex flex-col items-center text-[11px] font-extrabold text-zoa-charcoal px-2 py-1">
+            <span class="text-base">🌼</span>
+            <span>分析</span>
+        </button>
+        <button type="button" onclick="mobileNavTo('sectionHistory')" class="flex flex-col items-center text-[11px] font-extrabold text-zoa-charcoal px-2 py-1">
+            <span class="text-base">🧾</span>
+            <span>明細</span>
+        </button>
+    </nav>
+
+    <!-- Modal 1: 6號薪資設定 -->
+    <div id="salaryModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+        <div class="zoa-card w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-zoa-charcoal">⚙️ 每月 6 號預設薪資設定</h3>
+                <button type="button" onclick="closeModal('salaryModal')" class="w-8 h-8 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-black text-sm cursor-pointer">✕</button>
+            </div>
+            <form id="salaryForm" class="space-y-4">
+                <div>
+                    <label for="salaryAmountInput" class="block text-xs font-extrabold text-zoa-charcoal mb-1">每月 6 號固定薪資金額 (NT$)</label>
+                    <input id="salaryAmountInput" type="number" min="1" step="1" required class="w-full px-3 py-2.5 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-black text-zoa-charcoal focus:outline-none focus:bg-white" />
+                </div>
+                <label class="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input id="autoSalaryCheckbox" type="checkbox" class="w-4 h-4 accent-zoa-mint" />
+                    <span class="text-xs font-bold text-zoa-charcoal">進入新發薪週期時，自動幫我入帳本月 6 號薪資</span>
+                </label>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('salaryModal')" class="px-4 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-extrabold text-xs cursor-pointer">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-zoa-mint border-2 border-zoa-charcoal shadow-pop-sm font-black text-xs text-zoa-charcoal cursor-pointer">儲存設定</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: 新增/編輯固定收支 -->
+    <div id="recurringModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+        <div class="zoa-card w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="recurringModalTitle" class="text-base font-black text-zoa-charcoal">➕ 新增每月固定收支</h3>
+                <button type="button" onclick="closeModal('recurringModal')" class="w-8 h-8 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-black text-sm cursor-pointer">✕</button>
+            </div>
+            <form id="recurringForm" class="space-y-3">
+                <input type="hidden" id="recEditId" value="" />
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="recFlowInput" class="block text-xs font-extrabold text-zoa-charcoal mb-1">收支方向</label>
+                        <select id="recFlowInput" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal">
+                            <option value="expense">💸 固定支出</option>
+                            <option value="income">💰 固定收入</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="recDayInput" class="block text-xs font-extrabold text-zoa-charcoal mb-1">每月扣款/入帳日</label>
+                        <input id="recDayInput" type="number" min="1" max="28" required value="6" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal" />
+                    </div>
+                </div>
+                <div>
+                    <label for="recTitleInput" class="block text-xs font-extrabold text-zoa-charcoal mb-1">項目名稱</label>
+                    <input id="recTitleInput" type="text" required placeholder="例如：Netflix、房租、健身房..." class="w-full px-3 py-2 rounded-xl bg-white border-2 border-zoa-charcoal font-bold text-zoa-charcoal" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="recCategoryInput" class="block text-xs font-extrabold text-zoa-charcoal mb-1">分類</label>
+                        <select id="recCategoryInput" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal"></select>
+                    </div>
+                    <div id="recPaymentField">
+                        <label for="recPaymentInput" class="block text-xs font-extrabold text-zoa-charcoal mb-1">扣款方式</label>
+                        <select id="recPaymentInput" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal">
+                            <option value="cash">💵 現金/轉帳</option>
+                            <option value="taishin">🔴 台新卡 (22結)</option>
+                            <option value="cathay">🟢 國泰卡 (23結)</option>
+                            <option value="sinopac">🟠 永豐卡 (26結)</option>
+                            <option value="ubot">🔵 聯邦卡 (27結)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="recAmountInput" class="block text-xs font-extrabold text-zoa-charcoal mb-1">固定金額 (NT$)</label>
+                    <input id="recAmountInput" type="number" min="1" step="1" required class="w-full px-3 py-2 rounded-xl bg-white border-2 border-zoa-charcoal font-black text-zoa-charcoal" />
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('recurringModal')" class="px-4 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-extrabold text-xs cursor-pointer">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-zoa-mint border-2 border-zoa-charcoal shadow-pop-sm font-black text-xs text-zoa-charcoal cursor-pointer">儲存固定項目</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: 編輯單筆收支 -->
+    <div id="editTxModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+        <div class="zoa-card w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-zoa-charcoal">✏️ 編輯收支紀錄</h3>
+                <button type="button" onclick="closeModal('editTxModal')" class="w-8 h-8 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-black text-sm cursor-pointer">✕</button>
+            </div>
+            <form id="editTxForm" class="space-y-3">
+                <input type="hidden" id="editTxId" value="" />
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="editTxFlow" class="block text-xs font-extrabold text-zoa-charcoal mb-1">收支方向</label>
+                        <select id="editTxFlow" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal">
+                            <option value="expense">💸 支出</option>
+                            <option value="income">💰 收入</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="editTxType" class="block text-xs font-extrabold text-zoa-charcoal mb-1">性質</label>
+                        <select id="editTxType" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal">
+                            <option value="variable">日常變動</option>
+                            <option value="fixed">固定月繳</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="editTxCategory" class="block text-xs font-extrabold text-zoa-charcoal mb-1">分類</label>
+                        <select id="editTxCategory" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal"></select>
+                    </div>
+                    <div id="editTxPaymentField">
+                        <label for="editTxPayment" class="block text-xs font-extrabold text-zoa-charcoal mb-1">支付方式</label>
+                        <select id="editTxPayment" class="w-full px-3 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-bold text-zoa-charcoal">
+                            <option value="cash">💵 現金/轉帳</option>
+                            <option value="taishin">🔴 台新卡 (22結)</option>
+                            <option value="cathay">🟢 國泰卡 (23結)</option>
+                            <option value="sinopac">🟠 永豐卡 (26結)</option>
+                            <option value="ubot">🔵 聯邦卡 (27結)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="editTxTitle" class="block text-xs font-extrabold text-zoa-charcoal mb-1">項目名稱</label>
+                    <input id="editTxTitle" type="text" required class="w-full px-3 py-2 rounded-xl bg-white border-2 border-zoa-charcoal font-bold text-zoa-charcoal" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="editTxAmount" class="block text-xs font-extrabold text-zoa-charcoal mb-1">金額 (NT$)</label>
+                        <input id="editTxAmount" type="number" min="1" step="1" required class="w-full px-3 py-2 rounded-xl bg-white border-2 border-zoa-charcoal font-black text-zoa-charcoal" />
+                    </div>
+                    <div>
+                        <label for="editTxDate" class="block text-xs font-extrabold text-zoa-charcoal mb-1">日期</label>
+                        <input id="editTxDate" type="date" required class="w-full px-3 py-2 rounded-xl bg-white border-2 border-zoa-charcoal font-bold text-zoa-charcoal" />
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('editTxModal')" class="px-4 py-2 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-extrabold text-xs cursor-pointer">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-zoa-charcoal text-zoa-yellow border-2 border-zoa-charcoal shadow-pop-sm font-black text-xs cursor-pointer">儲存變更</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: iPhone Safari 加入主畫面教學 -->
+    <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+        <div class="zoa-card w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-zoa-charcoal">📱 iPhone 加入主畫面步驟</h3>
+                <button type="button" onclick="closeModal('installModal')" class="w-8 h-8 rounded-xl bg-zoa-furLight border-2 border-zoa-charcoal font-black text-sm cursor-pointer">✕</button>
+            </div>
+            <div class="space-y-2.5 text-xs font-bold text-zoa-charcoal bg-zoa-mintLight/70 p-3.5 rounded-2xl border-2 border-zoa-charcoal">
+                <p>1. 請務必使用 iPhone 內建的 <strong>Safari 瀏覽器</strong>開啟 GitHub 網址。</p>
+                <p>2. 點選畫面最下方工具列中間的<strong>「分享」按鈕（方框＋向上箭頭）</strong>。</p>
+                <p>3. 往下滑動選單並點選<strong>「加入主畫面」</strong>，確認圖示顯示為 ZOA 雲朵灰貓後按右上角「新增」即可！</p>
+            </div>
+            <div class="flex justify-end pt-1">
+                <button type="button" onclick="closeModal('installModal')" class="px-5 py-2 rounded-xl bg-zoa-charcoal text-zoa-yellow border-2 border-zoa-charcoal font-black text-xs cursor-pointer">知道了 🐱</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示框 -->
+    <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+        <div class="bg-zoa-charcoal text-zoa-yellow border-2 border-zoa-mint px-5 py-3 rounded-2xl shadow-pop font-extrabold text-xs sm:text-sm flex items-center gap-2 whitespace-nowrap">
+            <span id="toastMessage">已完成操作</span>
+        </div>
+    </div>
+
+    <script>
+        const CREDIT_CARDS = {
+            taishin: { id: 'taishin', name: '台新信用卡', short: '台新卡', closingDay: 22, badge: '🔴', accentBg: '#FEE2E2', tip: '23號起刷算下期，延後至下期繳款' },
+            cathay:  { id: 'cathay',  name: '國泰信用卡', short: '國泰卡', closingDay: 23, badge: '🟢', accentBg: '#D1FAE5', tip: '24號起刷延後一個月繳款' },
+            sinopac: { id: 'sinopac', name: '永豐信用卡', short: '永豐卡', closingDay: 26, badge: '🟠', accentBg: '#FFEDD5', tip: '27號起刷延後一個月繳款' },
+            ubot:    { id: 'ubot',    name: '聯邦信用卡', short: '聯邦卡', closingDay: 27, badge: '🔵', accentBg: '#DBEAFE', tip: '月底28號後主力刷卡首選！' }
+        };
+
+        const PAYMENT_LABELS = {
+            cash:    { label: '💵 現金/轉帳',   short: '現金/轉帳', bg: '#F3F4F6' },
+            taishin: { label: '🔴 台新卡(22結)', short: '台新卡',    bg: '#FEE2E2' },
+            cathay:  { label: '🟢 國泰卡(23結)', short: '國泰卡',    bg: '#D1FAE5' },
+            sinopac: { label: '🟠 永豐卡(26結)', short: '永豐卡',    bg: '#FFEDD5' },
+            ubot:    { label: '🔵 聯邦卡(27結)', short: '聯邦卡',    bg: '#DBEAFE' }
+        };
+
+        const EXPENSE_CATEGORIES = {
+            rent:         { id: 'rent',         name: '房租',       icon: '🏠', color: '#4A4E54', bg: '#EBECEE', defaultType: 'fixed' },
+            food:         { id: 'food',         name: '吃飯',       icon: '🍽️', color: '#E8A317', bg: '#FFF7D6', defaultType: 'variable' },
+            transport:    { id: 'transport',    name: '交通/高鐵',  icon: '🚄', color: '#2F88BF', bg: '#E3F3FC', defaultType: 'variable' },
+            pet:          { id: 'pet',          name: '寵物',       icon: '🐾', color: '#E05A97', bg: '#FCE7F3', defaultType: 'variable' },
+            shopping:     { id: 'shopping',     name: '網購',       icon: '🛍️', color: '#D97706', bg: '#FEF3C7', defaultType: 'variable' },
+            insurance:    { id: 'insurance',    name: '保險',       icon: '🛡️', color: '#238A75', bg: '#DDF6EF', defaultType: 'fixed' },
+            subscription: { id: 'subscription', name: '訂閱服務',   icon: '🎬', color: '#7C3AED', bg: '#EDE9FE', defaultType: 'fixed' },
+            phone:        { id: 'phone',        name: '電話費',     icon: '📱', color: '#0284C7', bg: '#E0F2FE', defaultType: 'fixed' },
+            fitness:      { id: 'fitness',      name: '健身會員',   icon: '💪', color: '#059669', bg: '#D1FAE5', defaultType: 'fixed' },
+            other:        { id: 'other',        name: '其他',       icon: '🌼', color: '#6B7280', bg: '#F3F4F6', defaultType: 'variable' }
+        };
+
+        const INCOME_CATEGORIES = {
+            salary:     { id: 'salary',     name: '每月6號薪水', icon: '💰', color: '#238A75', bg: '#DDF6EF', defaultType: 'fixed' },
+            bonus:      { id: 'bonus',      name: '獎金/津貼',   icon: '🧧', color: '#E8A317', bg: '#FFF7D6', defaultType: 'variable' },
+            sidehustle: { id: 'sidehustle', name: '副業/兼職',   icon: '💼', color: '#2F88BF', bg: '#E3F3FC', defaultType: 'variable' },
+            investment: { id: 'investment', name: '投資/股息',   icon: '📈', color: '#059669', bg: '#D1FAE5', defaultType: 'variable' },
+            other_in:   { id: 'other_in',   name: '其他收入',    icon: '🍀', color: '#38B59B', bg: '#E4F7F3', defaultType: 'variable' }
+        };
+
+        const ALL_CATEGORIES = { ...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES };
+
+        const EXPENSE_CHIPS = [
+            { label: '🚄 高鐵票', title: '高鐵返鄉/出差車票', category: 'transport', type: 'variable', flow: 'expense', payment: 'taishin', suggestAmount: 1490 },
+            { label: '🍱 午餐/晚餐', title: '日常餐飲', category: 'food', type: 'variable', flow: 'expense', payment: 'cathay', suggestAmount: '' },
+            { label: '🛍️ 網購消費', title: '蝦皮/momo網購', category: 'shopping', type: 'variable', flow: 'expense', payment: 'sinopac', suggestAmount: '' },
+            { label: '🐾 寵物飼料/用品', title: '毛孩飼料與罐頭', category: 'pet', type: 'variable', flow: 'expense', payment: 'ubot', suggestAmount: '' },
+            { label: '🛡️ 保險費', title: '個人醫療/壽險月繳', category: 'insurance', type: 'fixed', flow: 'expense', payment: 'ubot', suggestAmount: 2200 },
+            { label: '🎬 Netflix 月費', title: 'Netflix 訂閱月費', category: 'subscription', type: 'fixed', flow: 'expense', payment: 'taishin', suggestAmount: 390 },
+            { label: '📱 電話費', title: '行動網路月租費', category: 'phone', type: 'fixed', flow: 'expense', payment: 'cathay', suggestAmount: 599 },
+            { label: '💪 健身房月費', title: '健身俱樂部月費', category: 'fitness', type: 'fixed', flow: 'expense', payment: 'sinopac', suggestAmount: 1288 },
+            { label: '🏠 每月房租', title: '本月房屋租金', category: 'rent', type: 'fixed', flow: 'expense', payment: 'cash', suggestAmount: 14500 }
+        ];
+
+        const INCOME_CHIPS = [
+            { label: '💰 6號發薪水', title: '每月 6 號固定薪資', category: 'salary', type: 'fixed', flow: 'income', payment: 'cash', useDefaultSalary: true },
+            { label: '🧧 績效/年終獎金', title: '公司績效獎金', category: 'bonus', type: 'variable', flow: 'income', payment: 'cash', suggestAmount: '' },
+            { label: '💼 副業接案收入', title: '接案/兼職入帳', category: 'sidehustle', type: 'variable', flow: 'income', payment: 'cash', suggestAmount: '' },
+            { label: '📈 股息/利息入帳', title: 'ETF/股息配息', category: 'investment', type: 'variable', flow: 'income', payment: 'cash', suggestAmount: '' }
+        ];
+
+        const DEFAULT_RECURRING = [
+            { id: 'rec_sal_6', flow: 'income', title: '每月 6 號固定薪資', category: 'salary', payment: 'cash', amount: 48000, day: 6, active: true },
+            { id: 'rec_1', flow: 'expense', title: '每月房租', category: 'rent', payment: 'cash', amount: 14500, day: 6, active: true },
+            { id: 'rec_5', flow: 'expense', title: '個人醫療/定期壽險', category: 'insurance', payment: 'ubot', amount: 2200, day: 10, active: true },
+            { id: 'rec_2', flow: 'expense', title: 'Netflix 訂閱', category: 'subscription', payment: 'taishin', amount: 390, day: 12, active: true },
+            { id: 'rec_3', flow: 'expense', title: '中華/遠傳電話費', category: 'phone', payment: 'cathay', amount: 599, day: 15, active: true },
+            { id: 'rec_4', flow: 'expense', title: '健身房月繳會費', category: 'fitness', payment: 'sinopac', amount: 1288, day: 20, active: true }
+        ];
+
+        const STORAGE_KEYS = {
+            TRANSACTIONS: 'zoa_tracker_transactions_v4',
+            RECURRING: 'zoa_tracker_recurring_v4',
+            SALARY_AMOUNT: 'zoa_tracker_salary_v4',
+            AUTO_SALARY: 'zoa_tracker_auto_salary_v4',
+            INITIALIZED: 'zoa_tracker_init_v4'
+        };
+
+        const PAYDAY = 6;
+
+        let state = {
+            cycleYear: 2026,
+            cycleMonth: 12,
+            defaultSalary: 48000,
+            autoSalary: true,
+            transactions: [],
+            recurring: [],
+            currentFormFlow: 'expense',
+            chartMode: 'expense',
+            activeFilter: 'all',
+            searchQuery: ''
+        };
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getCycleStartFromDate(dateObj) {
+            let y = dateObj.getFullYear();
+            let m = dateObj.getMonth() + 1;
+            const d = dateObj.getDate();
+            if (d < PAYDAY) {
+                m -= 1;
+                if (m < 1) {
+                    m = 12;
+                    y -= 1;
+                }
+            }
+            return { year: y, month: m };
+        }
+
+        function getCycleBounds(cycleYear, cycleMonth) {
+            const startDate = `${cycleYear}-${String(cycleMonth).padStart(2, '0')}-${String(PAYDAY).padStart(2, '0')}`;
+            let endYear = cycleYear;
+            let endMonth = cycleMonth + 1;
+            if (endMonth > 12) {
+                endMonth = 1;
+                endYear += 1;
+            }
+            const endDay = PAYDAY - 1;
+            const endDate = `${endYear}-${String(endMonth).padStart(2, '0')}-${String(endDay).padStart(2, '0')}`;
+            return { startDate, endDate, endYear, endMonth };
+        }
+
+        function generateInitialCycleData(cycleYear, cycleMonth) {
+            const { startDate, endDate, endYear, endMonth } = getCycleBounds(cycleYear, cycleMonth);
+            const ymStart = `${cycleYear}-${String(cycleMonth).padStart(2, '0')}`;
+            const ymEnd = `${endYear}-${String(endMonth).padStart(2, '0')}`;
+
+            const clampToCycle = (dateCandidate) => {
+                if (dateCandidate < startDate) return startDate;
+                if (dateCandidate > endDate) return endDate;
+                return dateCandidate;
+            };
+
+            return [
+                { id: 'tx_sal_init', flow: 'income', title: '每月 6 號固定薪資', category: 'salary', type: 'fixed', payment: 'cash', amount: state.defaultSalary, date: startDate },
+                { id: 'tx_1', flow: 'expense', title: '本月房屋租金', category: 'rent', type: 'fixed', payment: 'cash', amount: 14500, date: startDate },
+                { id: 'tx_2', flow: 'expense', title: '個人醫療/定期壽險', category: 'insurance', type: 'fixed', payment: 'ubot', amount: 2200, date: clampToCycle(`${ymStart}-10`) },
+                { id: 'tx_3', flow: 'expense', title: 'Netflix 標準方案', category: 'subscription', type: 'fixed', payment: 'taishin', amount: 390, date: clampToCycle(`${ymStart}-12`) },
+                { id: 'tx_4', flow: 'expense', title: '5G 行動電話月租費', category: 'phone', type: 'fixed', payment: 'cathay', amount: 599, date: clampToCycle(`${ymStart}-15`) },
+                { id: 'tx_5', flow: 'expense', title: '健身房月繳會費', category: 'fitness', type: 'fixed', payment: 'sinopac', amount: 1288, date: clampToCycle(`${ymStart}-20`) },
+                { id: 'tx_6', flow: 'expense', title: '高鐵台北-左營來回票', category: 'transport', type: 'variable', payment: 'taishin', amount: 2980, date: clampToCycle(`${ymStart}-08`) },
+                { id: 'tx_7', flow: 'expense', title: '毛孩主食罐與豆腐砂', category: 'pet', type: 'variable', payment: 'ubot', amount: 1350, date: clampToCycle(`${ymStart}-11`) },
+                { id: 'tx_8', flow: 'expense', title: '蝦皮居家日用品網購', category: 'shopping', type: 'variable', payment: 'sinopac', amount: 1120, date: clampToCycle(`${ymStart}-19`) },
+                { id: 'tx_9', flow: 'expense', title: '平日午餐與晚餐', category: 'food', type: 'variable', payment: 'cathay', amount: 325, date: clampToCycle(`${ymEnd}-01`) }
+            ];
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
+                localStorage.setItem(STORAGE_KEYS.RECURRING, JSON.stringify(state.recurring));
+                localStorage.setItem(STORAGE_KEYS.SALARY_AMOUNT, String(state.defaultSalary));
+                localStorage.setItem(STORAGE_KEYS.AUTO_SALARY, state.autoSalary ? 'true' : 'false');
+            } catch (err) {
+                console.error('儲存資料失敗:', err);
+            }
+        }
+
+        function loadData() {
+            const currentCycle = getCycleStartFromDate(new Date());
+            state.cycleYear = currentCycle.year;
+            state.cycleMonth = currentCycle.month;
+
+            const savedSalary = Number(localStorage.getItem(STORAGE_KEYS.SALARY_AMOUNT));
+            if (savedSalary > 0) state.defaultSalary = savedSalary;
+
+            const savedAuto = localStorage.getItem(STORAGE_KEYS.AUTO_SALARY);
+            if (savedAuto !== null) state.autoSalary = savedAuto === 'true';
+
+            const isInit = localStorage.getItem(STORAGE_KEYS.INITIALIZED);
+            if (!isInit) {
+                state.transactions = generateInitialCycleData(state.cycleYear, state.cycleMonth);
+                state.recurring = [...DEFAULT_RECURRING];
+                saveData();
+                localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
+            } else {
+                try {
+                    state.transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRANSACTIONS)) || [];
+                    state.recurring = JSON.parse(localStorage.getItem(STORAGE_KEYS.RECURRING)) || [...DEFAULT_RECURRING];
+                } catch (e) {
+                    state.transactions = [];
+                    state.recurring = [...DEFAULT_RECURRING];
+                }
+                if (state.autoSalary) {
+                    ensureSalaryForCycle(state.cycleYear, state.cycleMonth, true);
+                }
+            }
+        }
+
+        function getCurrentCycleTransactions() {
+            const { startDate, endDate } = getCycleBounds(state.cycleYear, state.cycleMonth);
+            return state.transactions.filter(tx => tx.date >= startDate && tx.date <= endDate);
+        }
+
+        function ensureSalaryForCycle(cycleYear, cycleMonth, silent = false) {
+            const { startDate, endDate } = getCycleBounds(cycleYear, cycleMonth);
+            const hasSalary = state.transactions.some(tx =>
+                tx.flow === 'income' &&
+                tx.category === 'salary' &&
+                tx.date >= startDate &&
+                tx.date <= endDate
+            );
+
+            if (!hasSalary) {
+                state.transactions.push({
+                    id: 'tx_sal_' + Date.now(),
+                    flow: 'income',
+                    title: '每月 6 號固定薪資',
+                    category: 'salary',
+                    type: 'fixed',
+                    payment: 'cash',
+                    amount: state.defaultSalary,
+                    date: startDate
+                });
+                saveData();
+                if (!silent) {
+                    showToast(`💰 已入帳本期 6 號薪資 NT$ ${state.defaultSalary.toLocaleString()}`);
+                }
+                return true;
+            } else {
+                if (!silent) {
+                    showToast('本期 6 號薪資已經入帳過囉 🌼');
+                }
+                return false;
+            }
+        }
+
+        function setFormFlow(flow) {
+            state.currentFormFlow = flow;
+            document.getElementById('inputFlow').value = flow;
+
+            const expBtn = document.getElementById('flowExpenseBtn');
+            const incBtn = document.getElementById('flowIncomeBtn');
+            const typeLabel = document.getElementById('typeFieldLabel');
+            const typeSelect = document.getElementById('inputType');
+            const catSelect = document.getElementById('inputCategory');
+            const submitBtn = document.getElementById('submitTxBtn');
+            const titleInput = document.getElementById('inputTitle');
+            const paymentField = document.getElementById('paymentMethodField');
+            const paymentSelect = document.getElementById('inputPaymentMethod');
+
+            if (flow === 'income') {
+                incBtn.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-zoa-mint text-zoa-charcoal border border-zoa-charcoal transition cursor-pointer';
+                expBtn.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black text-zoa-charcoal hover:bg-white/70 transition cursor-pointer';
+                typeLabel.textContent = '收入性質';
+                typeSelect.innerHTML = `<option value="fixed">每月固定</option><option value="variable">額外收入</option>`;
+                catSelect.innerHTML = Object.values(INCOME_CATEGORIES).map(cat => `<option value="${cat.id}">${cat.icon} ${cat.name}</option>`).join('');
+                catSelect.value = 'salary';
+                titleInput.placeholder = '例如：每月6號薪水、獎金、副業...';
+                paymentField.classList.add('opacity-50', 'pointer-events-none');
+                paymentSelect.value = 'cash';
+                submitBtn.className = 'px-5 py-2.5 rounded-xl bg-zoa-mint active:translate-y-0.5 text-zoa-charcoal border-2 border-zoa-charcoal shadow-pop-sm font-extrabold text-base sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0';
+                submitBtn.innerHTML = '<span>＋ 記收入</span>';
+                renderQuickChips(INCOME_CHIPS);
+            } else {
+                expBtn.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black bg-zoa-charcoal text-zoa-yellow transition cursor-pointer';
+                incBtn.className = 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-black text-zoa-charcoal hover:bg-white/70 transition cursor-pointer';
+                typeLabel.textContent = '支出性質';
+                typeSelect.innerHTML = `<option value="variable">日常變動</option><option value="fixed">固定月繳</option>`;
+                catSelect.innerHTML = Object.values(EXPENSE_CATEGORIES).map(cat => `<option value="${cat.id}">${cat.icon} ${cat.name}</option>`).join('');
+                catSelect.value = 'food';
+                titleInput.placeholder = '例如：午餐、高鐵票、網購、寵物...';
+                paymentField.classList.remove('opacity-50', 'pointer-events-none');
+                submitBtn.className = 'px-5 py-2.5 rounded-xl bg-zoa-charcoal active:translate-y-0.5 text-zoa-yellow border-2 border-zoa-charcoal shadow-pop-sm font-extrabold text-base sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0';
+                submitBtn.innerHTML = '<span>＋ 記支出</span>';
+                renderQuickChips(EXPENSE_CHIPS);
+            }
+        }
+
+        function renderQuickChips(chipsList) {
+            const container = document.getElementById('quickChipsContainer');
+            if (!container) return;
+            container.innerHTML = chipsList.map((chip, idx) => `
+                <button type="button" onclick="applyQuickChip(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white hover:bg-zoa-mintLight active:bg-zoa-mint text-zoa-charcoal border-2 border-zoa-charcoal shadow-pop-sm transition whitespace-nowrap cursor-pointer">
+                    ${chip.label}
+                </button>
+            `).join('');
+        }
+
+        window.applyQuickChip = function(index) {
+            const list = state.currentFormFlow === 'income' ? INCOME_CHIPS : EXPENSE_CHIPS;
+            const chip = list[index];
+            if (!chip) return;
+
+            document.getElementById('inputType').value = chip.type;
+            document.getElementById('inputCategory').value = chip.category;
+            document.getElementById('inputTitle').value = chip.title;
+            if (chip.payment) document.getElementById('inputPaymentMethod').value = chip.payment;
+
+            const amountInput = document.getElementById('inputAmount');
+            amountInput.value = chip.useDefaultSalary ? state.defaultSalary : (chip.suggestAmount || '');
+
+            if (chip.category === 'salary') {
+                const { startDate } = getCycleBounds(state.cycleYear, state.cycleMonth);
+                document.getElementById('inputDate').value = startDate;
+            }
+
+            amountInput.focus();
+            showToast(`ZOA 幫你帶入「${chip.title}」囉 🌼`);
+        };
+
+        function populateCategorySelects() {
+            const allOptionsHtml = `
+                <optgroup label="💸 支出分類">
+                    ${Object.values(EXPENSE_CATEGORIES).map(cat => `<option value="${cat.id}">${cat.icon} ${cat.name}</option>`).join('')}
+                </optgroup>
+                <optgroup label="💰 收入分類">
+                    ${Object.values(INCOME_CATEGORIES).map(cat => `<option value="${cat.id}">${cat.icon} ${cat.name}</option>`).join('')}
+                </optgroup>
+            `;
+            document.getElementById('recCategoryInput').innerHTML = allOptionsHtml;
+            document.getElementById('editTxCategory').innerHTML = allOptionsHtml;
+        }
+
+        function renderFilterPills() {
+            const container = document.getElementById('filterPillsContainer');
+            if (!container) return;
+
+            if (!container.dataset.catsInjected) {
+                const catButtons = Object.values(EXPENSE_CATEGORIES).map(cat => `
+                    <button data-filter="cat:${cat.id}" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-zoa-furLight text-zoa-charcoal border-2 border-transparent hover:border-zoa-charcoal whitespace-nowrap transition cursor-pointer">
+                        ${cat.icon} ${cat.name}
+                    </button>
+                `).join('');
+                container.insertAdjacentHTML('beforeend', catButtons);
+                container.dataset.catsInjected = 'true';
+            }
+
+            container.querySelectorAll('.filter-pill').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.activeFilter = btn.dataset.filter;
+                    container.querySelectorAll('.filter-pill').forEach(p => {
+                        p.classList.remove('bg-zoa-charcoal', 'text-zoa-yellow', 'border-zoa-charcoal', 'font-extrabold');
+                        p.classList.add('border-transparent', 'font-bold');
+                    });
+                    btn.classList.remove('border-transparent', 'font-bold');
+                    btn.classList.add('bg-zoa-charcoal', 'text-zoa-yellow', 'border-zoa-charcoal', 'font-extrabold');
+                    renderTransactionList();
+                });
+            });
+        }
+
+        function syncDefaultInputDate() {
+            const today = new Date();
+            const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            const { startDate, endDate } = getCycleBounds(state.cycleYear, state.cycleMonth);
+            const defaultDate = (todayStr >= startDate && todayStr <= endDate) ? todayStr : startDate;
+            document.getElementById('inputDate').value = defaultDate;
+        }
+
+        function refreshAllViews() {
+            const { startDate, endDate } = getCycleBounds(state.cycleYear, state.cycleMonth);
+            document.getElementById('currentMonthDisplay').textContent = `${startDate.replace(/-/g, '/')} - ${endDate.replace(/-/g, '/')}`;
+            document.getElementById('defaultSalaryText').textContent = state.defaultSalary.toLocaleString();
+
+            updateDashboard();
+            renderCreditCardsPanel();
+            renderRecurringList();
+            updateChartAndBreakdown();
+            renderTransactionList();
+        }
+
+        function updateDashboard() {
+            const cycleTxs = getCurrentCycleTransactions();
+            const incomes = cycleTxs.filter(tx => tx.flow === 'income');
+            const expenses = cycleTxs.filter(tx => tx.flow === 'expense');
+
+            const totalIncome = incomes.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+            const totalExpense = expenses.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+            const netBalance = totalIncome - totalExpense;
+
+            const fixedExpense = expenses.filter(tx => tx.type === 'fixed').reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+            const variableExpense = totalExpense - fixedExpense;
+
+            document.getElementById('netBalanceDisplay').textContent = `${netBalance < 0 ? '-' : ''}NT$ ${Math.abs(netBalance).toLocaleString()}`;
+            document.getElementById('totalIncomeDisplay').textContent = `NT$ ${totalIncome.toLocaleString()}`;
+            document.getElementById('totalExpenseDisplay').textContent = `NT$ ${totalExpense.toLocaleString()}`;
+            document.getElementById('incomeCountBadge').textContent = `${incomes.length} 筆`;
+            document.getElementById('expenseCountBadge').textContent = `${expenses.length} 筆`;
+            document.getElementById('fixedSubDisplay').textContent = `$${fixedExpense.toLocaleString()}`;
+            document.getElementById('variableSubDisplay').textContent = `$${variableExpense.toLocaleString()}`;
+
+            const savingsRate = totalIncome > 0 ? Math.round((netBalance / totalIncome) * 100) : 0;
+            const spentRatio = totalIncome > 0 ? Math.min(100, Math.max(0, Math.round((totalExpense / totalIncome) * 100))) : (totalExpense > 0 ? 100 : 0);
+
+            document.getElementById('savingsRateBadge').textContent = totalIncome > 0 ? `儲蓄率 ${savingsRate}%` : '尚未入帳薪水';
+
+            const progressBar = document.getElementById('balanceProgressBar');
+            progressBar.style.width = `${spentRatio}%`;
+            if (spentRatio >= 90) {
+                progressBar.className = 'h-full bg-red-400 transition-all duration-500 rounded-full';
+            } else if (spentRatio >= 70) {
+                progressBar.className = 'h-full bg-amber-400 transition-all duration-500 rounded-full';
+            } else {
+                progressBar.className = 'h-full bg-zoa-mint transition-all duration-500 rounded-full';
+            }
+
+            const moodEl = document.getElementById('zoaMoodText');
+            if (totalIncome === 0) {
+                moodEl.textContent = 'ZOA 提醒：記得點「6號領薪入帳」記錄本月薪水喔！';
+            } else if (netBalance < 0) {
+                moodEl.textContent = 'ZOA 驚呆：本期已經超支啦！快檢查四張信用卡的刷卡明細～';
+            } else if (savingsRate >= 40) {
+                moodEl.textContent = 'ZOA 滿意點頭：結餘超健康，離 6 號發薪日還有滿滿底氣！';
+            } else {
+                moodEl.textContent = 'ZOA 溫馨提醒：善用各卡結帳日錯開刷卡，6 號發薪日更輕鬆！';
+            }
+        }
+
+        function getBestCardForDay(todayDay) {
+            if (todayDay >= 28 || todayDay <= 5) return 'ubot';
+            if (todayDay === 27) return 'sinopac';
+            if (todayDay >= 24) return 'cathay';
+            if (todayDay === 23) return 'taishin';
+            return 'ubot';
+        }
+
+        function renderCreditCardsPanel() {
+            const grid = document.getElementById('creditCardsGrid');
+            if (!grid) return;
+
+            const cycleExpenses = getCurrentCycleTransactions().filter(tx => tx.flow === 'expense');
+            const bestCardId = getBestCardForDay(new Date().getDate());
+            let totalCardSpend = 0;
+
+            grid.innerHTML = Object.values(CREDIT_CARDS).map(card => {
+                const cardTxs = cycleExpenses.filter(tx => tx.payment === card.id);
+                const cardTotal = cardTxs.reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+                totalCardSpend += cardTotal;
+
+                let billedAmount = 0;
+                let nextCycleAmount = 0;
+                cardTxs.forEach(tx => {
+                    const dayNum = Number(tx.date.split('-')[2]);
+                    if (dayNum >= PAYDAY && dayNum <= card.closingDay) {
+                        billedAmount += Number(tx.amount) || 0;
+                    } else {
+                        nextCycleAmount += Number(tx.amount) || 0;
+                    }
+                });
+
+                const isRecommended = card.id === bestCardId;
+
+                return `
+                <div onclick="filterByCard('${card.id}')" class="cursor-pointer rounded-2xl p-4 border-2 border-zoa-charcoal shadow-pop-sm transition hover:-translate-y-0.5 flex flex-col justify-between" style="background-color: ${card.accentBg}">
+                    <div>
+                        <div class="flex items-center justify-between gap-1 mb-2">
+                            <span class="font-black text-sm text-zoa-charcoal flex items-center gap-1">
+                                <span>${card.badge}</span>
+                                <span>${card.name}</span>
+                            </span>
+                            <span class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-white border border-zoa-charcoal text-zoa-charcoal">
+                                每月${card.closingDay}日結帳
+                            </span>
+                        </div>
+                        <div class="mt-2 flex items-baseline gap-1">
+                            <span class="text-xs font-bold text-zoa-charcoal/70">本期累計</span>
+                            <span class="text-xl font-black text-zoa-charcoal">NT$ ${cardTotal.toLocaleString()}</span>
+                        </div>
+                        <div class="mt-2.5 pt-2 border-t border-zoa-charcoal/20 space-y-1 text-[11px] font-bold text-zoa-charcoal/85">
+                            <div class="flex justify-between">
+                                <span>• ${card.closingDay}日前(當期帳單)：</span>
+                                <span class="font-black">$${billedAmount.toLocaleString()}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>• ${card.closingDay + 1}日後(延後下期)：</span>
+                                <span class="font-black text-zoa-mintDark">$${nextCycleAmount.toLocaleString()}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-dashed border-zoa-charcoal/25 flex items-center justify-between text-[11px]">
+                        ${isRecommended
+                            ? `<span class="px-2 py-0.5 rounded-md bg-zoa-charcoal text-zoa-yellow font-black">🍀 今日推薦刷這張</span>`
+                            : `<span class="text-zoa-charcoal/75 font-bold">點卡片篩選明細</span>`
+                        }
+                        <span class="font-black text-zoa-charcoal">${cardTxs.length} 筆 ➔</span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            document.getElementById('totalCardSpendDisplay').textContent = `NT$ ${totalCardSpend.toLocaleString()}`;
+        }
+
+        window.filterByCard = function(cardId) {
+            const pill = document.querySelector(`.filter-pill[data-filter="card:${cardId}"]`);
+            if (pill) {
+                pill.click();
+                document.getElementById('transactionList')?.closest('.zoa-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                showToast(`已為您篩選「${CREDIT_CARDS[cardId].name}」刷卡明細 💳`);
+            }
+        };
+
+        function renderRecurringList() {
+            const grid = document.getElementById('recurringListGrid');
+            if (!grid) return;
+
+            grid.innerHTML = state.recurring.map(rec => {
+                const cat = ALL_CATEGORIES[rec.category] || EXPENSE_CATEGORIES.other;
+                const isIncome = rec.flow === 'income';
+                const payInfo = PAYMENT_LABELS[rec.payment || 'cash'] || PAYMENT_LABELS.cash;
+                return `
+                <div class="p-4 rounded-2xl border-2 transition ${rec.active ? (isIncome ? 'bg-zoa-mintLight/60 border-zoa-charcoal shadow-pop-sm' : 'bg-white border-zoa-charcoal shadow-pop-sm') : 'bg-zoa-furLight border-zoa-charcoal/30 opacity-65'} flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-10 h-10 rounded-xl border-2 border-zoa-charcoal flex items-center justify-center text-base shrink-0" style="background-color: ${cat.bg}">${cat.icon}</span>
+                                <div class="min-w-0">
+                                    <h4 class="font-extrabold text-sm text-zoa-charcoal line-clamp-1">${escapeHtml(rec.title)}</h4>
+                                    <span class="text-[11px] font-bold ${isIncome ? 'text-zoa-mintDark' : 'text-zoa-muted'}">
+                                        ${isIncome ? '💰 固定收入' : payInfo.label} • 每月 ${rec.day} 號
+                                    </span>
+                                </div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                <input type="checkbox" class="sr-only peer" ${rec.active ? 'checked' : ''} onchange="toggleRecurringActive('${rec.id}')">
+                                <div class="w-10 h-5 bg-stone-300 border-2 border-zoa-charcoal rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:border-zoa-charcoal after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-zoa-mint"></div>
+                            </label>
+                        </div>
+                        <div class="mt-3 text-lg font-black ${isIncome ? 'text-zoa-mintDark' : 'text-zoa-charcoal'}">
+                            <span class="text-xs font-bold">${isIncome ? '+ NT$' : '- NT$'}</span> ${Number(rec.amount).toLocaleString()}
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-2.5 border-t-2 border-dashed border-zoa-charcoal/15 flex justify-end gap-2">
+                        <button type="button" onclick="openEditRecurringModal('${rec.id}')" class="text-xs font-extrabold text-zoa-charcoal hover:bg-zoa-yellowLight px-2.5 py-1 rounded-lg transition cursor-pointer">編輯</button>
+                        <button type="button" onclick="deleteRecurring('${rec.id}')" class="text-xs font-extrabold text-red-500 hover:bg-red-50 px-2.5 py-1 rounded-lg transition cursor-pointer">刪除</button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function drawDonutCanvas(canvasEl, entries, grandTotal) {
+            const dpr = window.devicePixelRatio || 1;
+            const size = 208;
+            canvasEl.width = size * dpr;
+            canvasEl.height = size * dpr;
+            const ctx = canvasEl.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, size, size);
+
+            const cx = size / 2;
+            const cy = size / 2;
+            const outerR = size * 0.44;
+            const innerR = outerR * 0.66;
+
+            if (entries.length === 0 || grandTotal <= 0) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+                ctx.arc(cx, cy, innerR, 0, Math.PI * 2, true);
+                ctx.fillStyle = '#E5E7EB';
+                ctx.fill();
+                return;
+            }
+
+            let startAngle = -Math.PI / 2;
+            entries.forEach(entry => {
+                const sliceAngle = (entry.total / grandTotal) * Math.PI * 2;
+                const endAngle = startAngle + sliceAngle;
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, outerR, startAngle, endAngle);
+                ctx.arc(cx, cy, innerR, endAngle, startAngle, true);
+                ctx.closePath();
+
+                ctx.fillStyle = entry.cat.color;
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#1E2022';
+                ctx.stroke();
+
+                startAngle = endAngle;
+            });
+        }
+
+        function updateChartAndBreakdown() {
+            const cycleTxs = getCurrentCycleTransactions();
+            const isIncomeChart = state.chartMode === 'income';
+            const targetList = cycleTxs.filter(tx => tx.flow === (isIncomeChart ? 'income' : 'expense'));
+            const catDictionary = isIncomeChart ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+
+            const totalsByCat = {};
+            let grandTotal = 0;
+
+            targetList.forEach(item => {
+                const amt = Number(item.amount) || 0;
+                totalsByCat[item.category] = (totalsByCat[item.category] || 0) + amt;
+                grandTotal += amt;
+            });
+
+            document.getElementById('chartCenterTitle').textContent = isIncomeChart ? '本期總收入' : '本期總支出';
+            document.getElementById('chartCenterAmount').textContent = `$${grandTotal.toLocaleString()}`;
+
+            const sortedEntries = Object.entries(totalsByCat)
+                .map(([catId, total]) => ({
+                    cat: catDictionary[catId] || ALL_CATEGORIES[catId] || EXPENSE_CATEGORIES.other,
+                    total
+                }))
+                .sort((a, b) => b.total - a.total);
+
+            const legendContainer = document.getElementById('chartLegendList');
+            if (sortedEntries.length === 0) {
+                legendContainer.innerHTML = `<div class="text-center py-6 text-xs font-bold text-zoa-muted">本期尚無${isIncomeChart ? '收入' : '支出'}資料</div>`;
+            } else {
+                legendContainer.innerHTML = sortedEntries.map(entry => {
+                    const pct = grandTotal > 0 ? Math.round((entry.total / grandTotal) * 100) : 0;
+                    return `
+                    <div class="flex items-center justify-between text-xs p-2 rounded-xl bg-zoa-furLight/70 border border-zoa-charcoal/15">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-3 h-3 rounded-full border border-zoa-charcoal shrink-0" style="background-color: ${entry.cat.color}"></span>
+                            <span class="font-extrabold text-zoa-charcoal truncate">${entry.cat.icon} ${entry.cat.name}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="font-bold text-zoa-muted">${pct}%</span>
+                            <span class="font-black text-zoa-charcoal">$${entry.total.toLocaleString()}</span>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+            }
+
+            const canvasEl = document.getElementById('expenseDonutChart');
+            if (canvasEl) drawDonutCanvas(canvasEl, sortedEntries, grandTotal);
+        }
+
+        function renderTransactionList() {
+            const container = document.getElementById('transactionList');
+            if (!container) return;
+
+            let list = [...getCurrentCycleTransactions()].sort((a, b) => b.date.localeCompare(a.date));
+
+            if (state.activeFilter !== 'all') {
+                const [filterKey, filterVal] = state.activeFilter.split(':');
+                if (filterKey === 'flow') {
+                    list = list.filter(item => item.flow === filterVal);
+                } else if (filterKey === 'card') {
+                    list = list.filter(item => item.flow === 'expense' && item.payment === filterVal);
+                } else if (filterKey === 'type') {
+                    list = list.filter(item => item.type === filterVal && item.flow === 'expense');
+                } else if (filterKey === 'cat') {
+                    list = list.filter(item => item.category === filterVal);
+                }
+            }
+
+            if (state.searchQuery.trim() !== '') {
+                const kw = state.searchQuery.trim().toLowerCase();
+                list = list.filter(item => {
+                    const catName = (ALL_CATEGORIES[item.category]?.name || '').toLowerCase();
+                    const payName = (PAYMENT_LABELS[item.payment]?.label || '').toLowerCase();
+                    return item.title.toLowerCase().includes(kw) || catName.includes(kw) || payName.includes(kw);
+                });
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center justify-center py-12 text-center">
+                        <span class="text-4xl mb-2">🌼</span>
+                        <p class="text-sm font-extrabold text-zoa-muted">找不到符合條件的收支紀錄</p>
+                        <p class="text-xs font-medium text-zoa-muted mt-1">試試看切換週期、清除篩選，或請 ZOA 幫你記一筆！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const cat = ALL_CATEGORIES[item.category] || EXPENSE_CATEGORIES.other;
+                const isIncome = item.flow === 'income';
+                const isFixed = item.type === 'fixed';
+                const payInfo = PAYMENT_LABELS[item.payment || 'cash'] || PAYMENT_LABELS.cash;
+                return `
+                <div class="group flex items-center justify-between p-3.5 rounded-2xl ${isIncome ? 'bg-zoa-mintLight/65 hover:bg-zoa-mintLight' : 'bg-zoa-furLight/65 hover:bg-zoa-skyLight/40'} border-2 ${isIncome ? 'border-zoa-mintDark/40' : 'border-zoa-charcoal/15'} hover:border-zoa-charcoal transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl border-2 border-zoa-charcoal flex items-center justify-center text-xl shrink-0 shadow-pop-sm" style="background-color: ${cat.bg}">
+                            ${cat.icon}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <h4 class="font-extrabold text-sm text-zoa-charcoal truncate">${escapeHtml(item.title)}</h4>
+                                ${isIncome
+                                    ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-zoa-mint text-zoa-charcoal border border-zoa-charcoal shrink-0">🍀 收入</span>`
+                                    : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md text-zoa-charcoal border border-zoa-charcoal/40 shrink-0" style="background-color: ${payInfo.bg}">${payInfo.label}</span>`
+                                }
+                                ${(!isIncome && isFixed) ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-zoa-yellow text-zoa-charcoal border border-zoa-charcoal shrink-0">固定</span>` : ''}
+                            </div>
+                            <div class="text-xs font-bold text-zoa-muted mt-0.5 flex items-center gap-2">
+                                <span>${item.date}</span>
+                                <span>•</span>
+                                <span>${cat.name}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 ml-2">
+                        <span class="font-black text-sm sm:text-base ${isIncome ? 'text-zoa-mintDark' : 'text-zoa-charcoal'}">
+                            ${isIncome ? '+' : '-'}NT$ ${Number(item.amount).toLocaleString()}
+                        </span>
+                        <button type="button" onclick="openEditTxModal('${item.id}')" class="p-1.5 rounded-lg text-zoa-muted hover:text-zoa-charcoal hover:bg-white border border-transparent hover:border-zoa-charcoal transition cursor-pointer" title="編輯">✏️</button>
+                        <button type="button" onclick="deleteTransaction('${item.id}')" class="p-1.5 rounded-lg text-zoa-muted hover:text-red-600 hover:bg-red-50 border border-transparent hover:border-red-300 transition cursor-pointer" title="刪除">🗑️</button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function syncModalPaymentVisibility(flowValue, fieldId, selectId) {
+            const field = document.getElementById(fieldId);
+            const sel = document.getElementById(selectId);
+            if (!field || !sel) return;
+            if (flowValue === 'income') {
+                field.classList.add('opacity-50', 'pointer-events-none');
+                sel.value = 'cash';
+            } else {
+                field.classList.remove('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        function setupEventListeners() {
+            document.getElementById('prevMonthBtn')?.addEventListener('click', () => {
+                state.cycleMonth -= 1;
+                if (state.cycleMonth < 1) {
+                    state.cycleMonth = 12;
+                    state.cycleYear -= 1;
+                }
+                syncDefaultInputDate();
+                refreshAllViews();
+            });
+
+            document.getElementById('nextMonthBtn')?.addEventListener('click', () => {
+                state.cycleMonth += 1;
+                if (state.cycleMonth > 12) {
+                    state.cycleMonth = 1;
+                    state.cycleYear += 1;
+                }
+                syncDefaultInputDate();
+                refreshAllViews();
+            });
+
+            document.getElementById('todayMonthBtn')?.addEventListener('click', () => {
+                const cur = getCycleStartFromDate(new Date());
+                state.cycleYear = cur.year;
+                state.cycleMonth = cur.month;
+                syncDefaultInputDate();
+                refreshAllViews();
+                showToast('已回到本期發薪週期 🍀');
+            });
+
+            document.getElementById('quickPaydaySalaryBtn')?.addEventListener('click', () => {
+                if (ensureSalaryForCycle(state.cycleYear, state.cycleMonth, false)) {
+                    refreshAllViews();
+                }
+            });
+
+            document.getElementById('openSalaryModalBtn')?.addEventListener('click', () => {
+                document.getElementById('salaryAmountInput').value = state.defaultSalary;
+                document.getElementById('autoSalaryCheckbox').checked = state.autoSalary;
+                openModal('salaryModal');
+            });
+
+            document.getElementById('salaryForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newSal = Number(document.getElementById('salaryAmountInput').value);
+                const newAuto = document.getElementById('autoSalaryCheckbox').checked;
+                if (newSal > 0) {
+                    state.defaultSalary = newSal;
+                    state.autoSalary = newAuto;
+                    const salRec = state.recurring.find(r => r.id === 'rec_sal_6');
+                    if (salRec) salRec.amount = newSal;
+                    saveData();
+                    refreshAllViews();
+                    showToast(`已更新每月 6 號預設薪資為 NT$ ${newSal.toLocaleString()} 💰`);
+                }
+                closeModal('salaryModal');
+            });
+
+            document.getElementById('openInstallModalBtn')?.addEventListener('click', () => {
+                openModal('installModal');
+            });
+
+            document.getElementById('exportCsvBtn')?.addEventListener('click', exportToCSV);
+
+            document.getElementById('tabQuickAdd')?.addEventListener('click', () => {
+                document.getElementById('panelQuickAdd').classList.remove('hidden');
+                document.getElementById('panelRecurring').classList.add('hidden');
+                document.getElementById('tabQuickAdd').className = 'flex-1 py-3.5 px-4 text-xs sm:text-sm font-black bg-zoa-mint text-zoa-charcoal border-r-2 border-zoa-charcoal transition cursor-pointer';
+                document.getElementById('tabRecurring').className = 'flex-1 py-3.5 px-4 text-xs sm:text-sm font-extrabold bg-zoa-furLight text-zoa-muted hover:text-zoa-charcoal transition cursor-pointer';
+            });
+
+            document.getElementById('tabRecurring')?.addEventListener('click', () => {
+                document.getElementById('panelQuickAdd').classList.add('hidden');
+                document.getElementById('panelRecurring').classList.remove('hidden');
+                document.getElementById('tabRecurring').className = 'flex-1 py-3.5 px-4 text-xs sm:text-sm font-black bg-zoa-yellow text-zoa-charcoal transition cursor-pointer';
+                document.getElementById('tabQuickAdd').className = 'flex-1 py-3.5 px-4 text-xs sm:text-sm font-extrabold bg-zoa-furLight text-zoa-muted hover:text-zoa-charcoal border-r-2 border-zoa-charcoal transition cursor-pointer';
+            });
+
+            document.getElementById('flowExpenseBtn')?.addEventListener('click', () => setFormFlow('expense'));
+            document.getElementById('flowIncomeBtn')?.addEventListener('click', () => setFormFlow('income'));
+
+            document.getElementById('inputCategory')?.addEventListener('change', (e) => {
+                const cat = ALL_CATEGORIES[e.target.value];
+                if (cat) document.getElementById('inputType').value = cat.defaultType;
+            });
+
+            document.getElementById('recFlowInput')?.addEventListener('change', (e) => {
+                syncModalPaymentVisibility(e.target.value, 'recPaymentField', 'recPaymentInput');
+            });
+            document.getElementById('editTxFlow')?.addEventListener('change', (e) => {
+                syncModalPaymentVisibility(e.target.value, 'editTxPaymentField', 'editTxPayment');
+            });
+
+            document.getElementById('transactionForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const flow = document.getElementById('inputFlow').value;
+                const type = document.getElementById('inputType').value;
+                const category = document.getElementById('inputCategory').value;
+                const payment = flow === 'income' ? 'cash' : document.getElementById('inputPaymentMethod').value;
+                const title = document.getElementById('inputTitle').value.trim();
+                const amount = Number(document.getElementById('inputAmount').value);
+                const date = document.getElementById('inputDate').value;
+
+                if (!title || amount <= 0 || !date) return;
+
+                state.transactions.push({
+                    id: 'tx_' + Date.now(),
+                    flow,
+                    type,
+                    category,
+                    payment,
+                    title,
+                    amount,
+                    date
+                });
+                saveData();
+
+                const [y, m, d] = date.split('-').map(Number);
+                const targetCycle = getCycleStartFromDate(new Date(y, m - 1, d));
+                if (targetCycle.year !== state.cycleYear || targetCycle.month !== state.cycleMonth) {
+                    state.cycleYear = targetCycle.year;
+                    state.cycleMonth = targetCycle.month;
+                }
+
+                refreshAllViews();
+                document.getElementById('inputTitle').value = '';
+                document.getElementById('inputAmount').value = '';
+                const payTag = flow === 'expense' && payment !== 'cash' ? ` (${PAYMENT_LABELS[payment].short})` : '';
+                showToast(flow === 'income'
+                    ? `💰 已入帳收入「${title}」+NT$ ${amount.toLocaleString()}`
+                    : `🐱 已記下支出「${title}」${payTag} -NT$ ${amount.toLocaleString()}`
+                );
+            });
+
+            document.getElementById('importRecurringBtn')?.addEventListener('click', () => {
+                const { startDate, endDate, endYear, endMonth } = getCycleBounds(state.cycleYear, state.cycleMonth);
+                const ymStart = `${state.cycleYear}-${String(state.cycleMonth).padStart(2, '0')}`;
+                const ymEnd = `${endYear}-${String(endMonth).padStart(2, '0')}`;
+                const existingTxs = getCurrentCycleTransactions();
+                let importedCount = 0;
+
+                state.recurring.filter(r => r.active).forEach(rec => {
+                    const dayNum = Math.min(28, Math.max(1, Number(rec.day) || 6));
+                    const targetYm = dayNum >= PAYDAY ? ymStart : ymEnd;
+                    let assignedDate = `${targetYm}-${String(dayNum).padStart(2, '0')}`;
+                    if (assignedDate < startDate) assignedDate = startDate;
+                    if (assignedDate > endDate) assignedDate = endDate;
+
+                    const alreadyExists = existingTxs.some(tx =>
+                        tx.title === rec.title &&
+                        tx.flow === (rec.flow || 'expense') &&
+                        Number(tx.amount) === Number(rec.amount)
+                    );
+
+                    if (!alreadyExists) {
+                        state.transactions.push({
+                            id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+                            flow: rec.flow || 'expense',
+                            title: rec.title,
+                            category: rec.category,
+                            payment: rec.payment || 'cash',
+                            type: 'fixed',
+                            amount: Number(rec.amount),
+                            date: assignedDate
+                        });
+                        importedCount++;
+                    }
+                });
+
+                if (importedCount > 0) {
+                    saveData();
+                    refreshAllViews();
+                    showToast(`📥 已成功匯入 ${importedCount} 筆本期固定收支！`);
+                } else {
+                    showToast('本期固定收支項目都已經匯入過囉 🌼');
+                }
+            });
+
+            document.getElementById('addNewRecurringBtn')?.addEventListener('click', () => {
+                document.getElementById('recurringModalTitle').textContent = '➕ 新增每月固定收支';
+                document.getElementById('recEditId').value = '';
+                document.getElementById('recFlowInput').value = 'expense';
+                document.getElementById('recTitleInput').value = '';
+                document.getElementById('recCategoryInput').value = 'subscription';
+                document.getElementById('recPaymentInput').value = 'taishin';
+                document.getElementById('recAmountInput').value = '';
+                document.getElementById('recDayInput').value = 6;
+                syncModalPaymentVisibility('expense', 'recPaymentField', 'recPaymentInput');
+                openModal('recurringModal');
+            });
+
+            document.getElementById('recurringForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const editId = document.getElementById('recEditId').value;
+                const flow = document.getElementById('recFlowInput').value;
+                const title = document.getElementById('recTitleInput').value.trim();
+                const category = document.getElementById('recCategoryInput').value;
+                const payment = flow === 'income' ? 'cash' : document.getElementById('recPaymentInput').value;
+                const amount = Number(document.getElementById('recAmountInput').value);
+                const day = Number(document.getElementById('recDayInput').value);
+
+                if (editId) {
+                    const idx = state.recurring.findIndex(r => r.id === editId);
+                    if (idx !== -1) {
+                        state.recurring[idx] = { ...state.recurring[idx], flow, title, category, payment, amount, day };
+                        if (state.recurring[idx].id === 'rec_sal_6') state.defaultSalary = amount;
+                    }
+                    showToast(`已更新固定項目「${title}」`);
+                } else {
+                    state.recurring.push({ id: 'rec_' + Date.now(), flow, title, category, payment, amount, day, active: true });
+                    showToast(`已新增固定項目「${title}」`);
+                }
+                saveData();
+                refreshAllViews();
+                closeModal('recurringModal');
+            });
+
+            document.getElementById('editTxForm')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('editTxId').value;
+                const idx = state.transactions.findIndex(tx => tx.id === id);
+                if (idx !== -1) {
+                    const flow = document.getElementById('editTxFlow').value;
+                    const newDate = document.getElementById('editTxDate').value;
+                    state.transactions[idx] = {
+                        ...state.transactions[idx],
+                        flow,
+                        type: document.getElementById('editTxType').value,
+                        category: document.getElementById('editTxCategory').value,
+                        payment: flow === 'income' ? 'cash' : document.getElementById('editTxPayment').value,
+                        title: document.getElementById('editTxTitle').value.trim(),
+                        amount: Number(document.getElementById('editTxAmount').value),
+                        date: newDate
+                    };
+                    saveData();
+
+                    const [y, m, d] = newDate.split('-').map(Number);
+                    const targetCycle = getCycleStartFromDate(new Date(y, m - 1, d));
+                    if (targetCycle.year !== state.cycleYear || targetCycle.month !== state.cycleMonth) {
+                        state.cycleYear = targetCycle.year;
+                        state.cycleMonth = targetCycle.month;
+                    }
+
+                    refreshAllViews();
+                    showToast('已更新該筆收支紀錄 🌼');
+                }
+                closeModal('editTxModal');
+            });
+
+            document.getElementById('chartExpenseBtn')?.addEventListener('click', () => {
+                state.chartMode = 'expense';
+                document.getElementById('chartExpenseBtn').className = 'px-3 py-1 rounded-lg text-xs font-black bg-zoa-charcoal text-zoa-yellow transition cursor-pointer';
+                document.getElementById('chartIncomeBtn').className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-zoa-muted hover:text-zoa-charcoal transition cursor-pointer';
+                updateChartAndBreakdown();
+            });
+
+            document.getElementById('chartIncomeBtn')?.addEventListener('click', () => {
+                state.chartMode = 'income';
+                document.getElementById('chartIncomeBtn').className = 'px-3 py-1 rounded-lg text-xs font-black bg-zoa-mint text-zoa-charcoal border border-zoa-charcoal transition cursor-pointer';
+                document.getElementById('chartExpenseBtn').className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-zoa-muted hover:text-zoa-charcoal transition cursor-pointer';
+                updateChartAndBreakdown();
+            });
+
+            document.getElementById('searchInput')?.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value;
+                renderTransactionList();
+            });
+        }
+
+        window.toggleRecurringActive = function(id) {
+            const rec = state.recurring.find(r => r.id === id);
+            if (rec) {
+                rec.active = !rec.active;
+                saveData();
+                renderRecurringList();
+                showToast(rec.active ? `已啟用「${rec.title}」` : `已暫停「${rec.title}」`);
+            }
+        };
+
+        window.deleteRecurring = function(id) {
+            state.recurring = state.recurring.filter(r => r.id !== id);
+            saveData();
+            renderRecurringList();
+            showToast('已移除該項固定收支');
+        };
+
+        window.deleteTransaction = function(id) {
+            state.transactions = state.transactions.filter(tx => tx.id !== id);
+            saveData();
+            refreshAllViews();
+            showToast('已刪除該筆紀錄 🗑️');
+        };
+
+        window.mobileNavTo = function(target) {
+            if (target === 'sectionCards') {
+                document.getElementById('creditCardSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (target === 'sectionQuickAdd') {
+                document.getElementById('tabQuickAdd')?.click();
+                document.getElementById('tabQuickAdd')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (target === 'sectionRecurring') {
+                document.getElementById('tabRecurring')?.click();
+                document.getElementById('tabRecurring')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (target === 'sectionChart') {
+                document.getElementById('expenseDonutChart')?.closest('.zoa-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (target === 'sectionHistory') {
+                document.getElementById('transactionList')?.closest('.zoa-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
+        window.openEditRecurringModal = function(id) {
+            const rec = state.recurring.find(r => r.id === id);
+            if (!rec) return;
+            const flow = rec.flow || 'expense';
+            document.getElementById('recurringModalTitle').textContent = '✏️ 編輯每月固定收支';
+            document.getElementById('recEditId').value = rec.id;
+            document.getElementById('recFlowInput').value = flow;
+            document.getElementById('recTitleInput').value = rec.title;
+            document.getElementById('recCategoryInput').value = rec.category;
+            document.getElementById('recPaymentInput').value = rec.payment || 'cash';
+            document.getElementById('recAmountInput').value = rec.amount;
+            document.getElementById('recDayInput').value = rec.day;
+            syncModalPaymentVisibility(flow, 'recPaymentField', 'recPaymentInput');
+            openModal('recurringModal');
+        };
+
+        window.openEditTxModal = function(id) {
+            const tx = state.transactions.find(e => e.id === id);
+            if (!tx) return;
+            const flow = tx.flow || 'expense';
+            document.getElementById('editTxId').value = tx.id;
+            document.getElementById('editTxFlow').value = flow;
+            document.getElementById('editTxType').value = tx.type;
+            document.getElementById('editTxCategory').value = tx.category;
+            document.getElementById('editTxPayment').value = tx.payment || 'cash';
+            document.getElementById('editTxTitle').value = tx.title;
+            document.getElementById('editTxAmount').value = tx.amount;
+            document.getElementById('editTxDate').value = tx.date;
+            syncModalPaymentVisibility(flow, 'editTxPaymentField', 'editTxPayment');
+            openModal('editTxModal');
+        };
+
+        window.openModal = function(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        };
+
+        window.closeModal = function(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toastEl = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            if (!toastEl || !msgEl) return;
+
+            msgEl.textContent = msg;
+            toastEl.classList.remove('opacity-0', 'translate-y-3');
+            toastEl.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.classList.add('opacity-0', 'translate-y-3');
+                toastEl.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function exportToCSV() {
+            const list = getCurrentCycleTransactions();
+            if (list.length === 0) {
+                showToast('本期尚無紀錄可匯出');
+                return;
+            }
+            const { startDate, endDate } = getCycleBounds(state.cycleYear, state.cycleMonth);
+            const headers = ['日期', '收支方向', '性質', '支付方式/信用卡', '分類', '項目名稱', '金額(TWD)'];
+            const rows = list.map(item => [
+                item.date,
+                item.flow === 'income' ? '收入' : '支出',
+                item.type === 'fixed' ? '每月固定' : '日常變動',
+                PAYMENT_LABELS[item.payment || 'cash']?.label || '現金/轉帳',
+                ALL_CATEGORIES[item.category]?.name || '其他',
+                `"${item.title.replace(/"/g, '""')}"`,
+                item.flow === 'income' ? item.amount : -item.amount
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ZOA_收支與信用卡明細_${startDate}_至_${endDate}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('已匯出本期收支與信用卡明細 CSV 📊');
+        }
+
+        function init() {
+            loadData();
+            populateCategorySelects();
+            renderFilterPills();
+            setFormFlow('expense');
+            syncDefaultInputDate();
+            setupEventListeners();
+            refreshAllViews();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
